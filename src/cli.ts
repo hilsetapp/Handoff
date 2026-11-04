@@ -2,6 +2,7 @@
 import { Command } from 'commander';
 import { createRequire } from 'node:module';
 import { runArchive } from './commands/archive.js';
+import { runDiff } from './commands/diff.js';
 import { runDone, runClearDone, runNote } from './commands/note.js';
 import { runInit } from './commands/init.js';
 import { runSave } from './commands/save.js';
@@ -76,6 +77,11 @@ program
   .command('clear')
   .description('remove completed next-step items')
   .action(() => exit(runClearDone(process.cwd())));
+
+program
+  .command('diff')
+  .description('compare the current git state and notes with the last saved snapshot')
+  .action(() => exit(runDiff(process.cwd())));
 
 program
   .command('show')

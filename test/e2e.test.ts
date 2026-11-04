@@ -2,10 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getGitState } from '../src/git.js';
 import { runInit } from '../src/commands/init.js';
 import { runSave } from '../src/commands/save.js';
+import { runDiff } from '../src/commands/diff.js';
+import { addNote } from '../src/notes.js';
 import { paths } from '../src/config.js';
 import { readFileSync } from 'node:fs';
 
@@ -56,6 +58,30 @@ describe.skipIf(!gitAvailable())('e2e with a real git repo', () => {
     expect(md).toContain('# Session handoff — demo-app');
     expect(md).toContain('`npm test` — ✅ PASS');
     expect(existsSync(paths(dir).state)).toBe(true);
+  });
+
+  it('diff reports commits, file changes, and notes since the last save', () => {
+    expect(runInit(dir, {})).toBe(0);
+    expect(runSave(dir, { version: '0.0.0-test' })).toBe(0);
+
+    writeFileSync(join(dir, 'committed.txt'), 'new commit\n');
+    execFileSync('git', ['add', 'committed.txt'], { cwd: dir });
+    execFileSync('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', 'commit', '-q', '-m', 'add committed file'], { cwd: dir });
+    writeFileSync(join(dir, 'untracked.txt'), 'not committed\n');
+    addNote(dir, 'next', 'check the diff command');
+
+    const output: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation((...args) => output.push(args.join(' ')));
+    try {
+      expect(runDiff(dir)).toBe(0);
+    } finally {
+      log.mockRestore();
+    }
+
+    const text = output.join('\n');
+    expect(text).toContain('add committed file');
+    expect(text).toContain('untracked.txt');
+    expect(text).toContain('check the diff command');
   });
 
   it('save returns exit code 1 when tests fail', () => {

@@ -10,7 +10,7 @@ export interface ShowOptions {
   json?: boolean;
 }
 
-function readState(cwd: string): Snapshot | null {
+export function readState(cwd: string): Snapshot | null {
   const p = paths(cwd).state;
   if (!existsSync(p)) return null;
   try {
@@ -33,18 +33,20 @@ export function runShow(cwd: string, opts: ShowOptions): number {
   }
 
   const git = getGitState(cwd);
-  const stale = git.isRepo && fingerprint(git) !== state.fingerprint;
+  const notes = loadNotes(cwd);
+  const gitStale = git.isRepo && fingerprint(git) !== state.fingerprint;
+  const notesStale = JSON.stringify(notes) !== JSON.stringify(state.notes);
 
   console.log(header(`handoff — ${state.project}`));
   console.log(kv('saved', `${timeAgo(state.generatedAt)} ${dim(`(${state.generatedAt})`)}`));
-  if (stale) {
-    console.log(kv('state', `${sym.warn} working tree changed since snapshot ${dim('— run `handoff save`')}`));
+  if (gitStale || notesStale) {
+    const reasons = [gitStale ? 'working tree' : '', notesStale ? 'notes' : ''].filter(Boolean).join(' and ');
+    console.log(kv('state', `${sym.warn} ${reasons} changed since snapshot ${dim('— run \`handoff save\`')}`));
   } else {
     console.log(kv('state', `${sym.ok} up to date`));
   }
   console.log('');
 
-  const notes = loadNotes(cwd);
   console.log(header('Next steps'));
   if (notes.next.length === 0) {
     console.log(dim('  none — add one: handoff next "..."'));

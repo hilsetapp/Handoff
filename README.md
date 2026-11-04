@@ -115,10 +115,13 @@ When I switch tools, I point the next session to this file. `handoff sync` can a
 | `handoff save [-m "..."]` | Snapshot git state + notes + test results → `HANDOFF.md` |
 | `handoff next "..."` | Record a next step (also `decision`, `failed`, `blocker`) |
 | `handoff done 1 2` | Mark next-steps done (numbers from `handoff show`) |
-| `handoff show` | Status overview; warns when the tree changed since the snapshot |
+| `handoff diff` | Compare commits, working-tree paths, and notes with the last snapshot |
+| `handoff show` | Status overview; warns when the tree or notes changed since the snapshot |
 | `handoff sync [--with ...]` | Wire agent files: `AGENTS.md`, plus `claude`,`cursor`,`copilot`,`gemini` |
 | `handoff archive` | End the session: archive the snapshot, reset the notes store |
 | `handoff clear` | Drop completed next-steps |
+
+I use `handoff diff` to see commits since the last save, new or cleaned working-tree paths, and note changes. It compares paths and Git status for uncommitted edits, not their exact contents, because Handoff does not store local patches.
 
 `handoff save --no-test` skips the test run for a quick snapshot; `"autoRunTests": false` in `.handoff/config.json` disables it permanently.
 
@@ -133,7 +136,6 @@ A coding tool that can read Markdown can use the file. Sync targets add a pointe
 ## Roadmap
 
 - [ ] `--watch` mode: auto-refresh the snapshot on git changes
-- [ ] `handoff diff`: show what changed between two snapshots
 - [ ] Git hook installer (snapshot on checkout/merge)
 - [ ] MCP server so agents can query context programmatically
 - [ ] Team mode: merge notes across branches without conflicts
