@@ -22,7 +22,7 @@
   ],
   "author": "hilsetapp",
   "license": "MIT",
-  "description": "Portable session context for AI coding agents. Save your working state once — every agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI) picks it up instantly.",
+  "description": "I built Handoff to carry project decisions, failed approaches, test status, and next steps between coding sessions.",
   "type": "module",
   "dependencies": {
     "commander": "^12.1.0",
